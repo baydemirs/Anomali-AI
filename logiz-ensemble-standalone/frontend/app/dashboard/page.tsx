@@ -15,10 +15,21 @@ import {
 import { cn } from '@/lib/utils'
 import axios from 'axios'
 import { TrafficChart } from '@/components/Charts'
+import type { LucideIcon } from 'lucide-react'
 
 const API_BASE = "http://localhost:5050"
 
-const StatCard = ({ title, value, icon: Icon, trend, trendValue, color, loading }: any) => (
+interface StatCardProps {
+  title: string
+  value: string
+  icon: LucideIcon
+  trend?: 'up' | 'down'
+  trendValue?: string
+  color: string
+  loading?: boolean
+}
+
+const StatCard = ({ title, value, icon: Icon, trend, trendValue, color, loading }: StatCardProps) => (
   <div className="glass-card rounded-3xl p-6 space-y-4 group hover:border-primary/30 transition-all duration-500">
     <div className="flex items-center justify-between">
       <div className={cn("p-2.5 rounded-2xl bg-muted group-hover:bg-primary/10 transition-colors", color)}>
@@ -51,8 +62,21 @@ interface Alert {
   detected_at: string
 }
 
+interface TrafficDataPoint {
+  time: string
+  normal: number
+  attack: number
+}
+
+interface DashboardStats {
+  totalLogs: number
+  attacks: number
+  normal: number
+  trafficTrend: TrafficDataPoint[]
+}
+
 export default function DashboardPage() {
-  const [stats, setStats] = useState({ totalLogs: 0, attacks: 0, normal: 0, trafficTrend: [] })
+  const [stats, setStats] = useState<DashboardStats>({ totalLogs: 0, attacks: 0, normal: 0, trafficTrend: [] })
   const [alerts, setAlerts] = useState<Alert[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -79,7 +103,8 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
-    fetchData()
+    const timer = window.setTimeout(() => void fetchData(), 0)
+    return () => window.clearTimeout(timer)
   }, [])
 
   // Use real traffic trend data from backend

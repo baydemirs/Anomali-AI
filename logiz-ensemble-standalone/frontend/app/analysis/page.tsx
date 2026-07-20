@@ -7,10 +7,27 @@ import axios from 'axios'
 
 const API_BASE = "http://localhost:5050"
 
+interface DetailedLog {
+    attack_detected: boolean
+    decision: string
+    confidence: number
+    winning_model: string
+    reason?: string
+    raw_data: Record<string, unknown>
+}
+
+interface AnalysisResult {
+    decision: string
+    model: string
+    attacks: number
+    normal: number
+    detailed_logs: DetailedLog[]
+}
+
 export default function AnalysisPage() {
     const [query, setQuery] = useState('')
     const [loading, setLoading] = useState(false)
-    const [result, setResult] = useState<any>(null)
+    const [result, setResult] = useState<AnalysisResult | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     const runAnalysis = async () => {
@@ -43,8 +60,8 @@ export default function AnalysisPage() {
             } else {
                 setError(response.data.error || 'Analiz hatası')
             }
-        } catch (e: any) {
-            setError(e.message || 'Sunucu bağlantı hatası')
+        } catch (e: unknown) {
+            setError(axios.isAxiosError(e) ? e.message : 'Sunucu bağlantı hatası')
         }
 
         setLoading(false)
@@ -99,7 +116,7 @@ export default function AnalysisPage() {
                 {result && result.detailed_logs && result.detailed_logs.length > 0 && (
                     <div className="space-y-4 animate-in slide-in-from-bottom-2 duration-500">
                         {/* <h3 className="text-lg font-bold px-1">Detaylı Analiz Raporu</h3> - Başlık da kaldırılabilir, direkt kart gösterilsin */}
-                        {result.detailed_logs.map((log: any, idx: number) => (
+                        {result.detailed_logs.map((log, idx) => (
                             <div key={idx} className={cn(
                                 "rounded-3xl p-8 border-2 shadow-2xl transition-all",
                                 log.attack_detected

@@ -57,7 +57,8 @@ export default function ReportsPage() {
     }
 
     useEffect(() => {
-        fetchJobs()
+        const timer = window.setTimeout(() => void fetchJobs(), 0)
+        return () => window.clearTimeout(timer)
     }, [])
 
     const openDetail = async (job: Job) => {
@@ -89,29 +90,18 @@ export default function ReportsPage() {
     )
 
     // Parse raw log data for display
-    const parseRawLog = (rawLogData: string): Record<string, any> => {
+    const parseRawLog = (rawLogData: string): Record<string, string> => {
         try {
-            return JSON.parse(rawLogData)
+            const parsed: unknown = JSON.parse(rawLogData)
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                return { raw: String(parsed) }
+            }
+            return Object.fromEntries(
+                Object.entries(parsed).map(([key, value]) => [key, String(value)])
+            )
         } catch {
             return { raw: rawLogData }
         }
-    }
-
-    // Helper to load font from URL
-    const loadFont = async (url: string): Promise<string> => {
-        const response = await fetch(url)
-        const buffer = await response.arrayBuffer()
-        return arrayBufferToBase64(buffer)
-    }
-
-    const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
-        let binary = ''
-        const bytes = new Uint8Array(buffer)
-        const len = bytes.byteLength
-        for (let i = 0; i < len; i++) {
-            binary += String.fromCharCode(bytes[i])
-        }
-        return window.btoa(binary)
     }
 
     // Generate Professional PDF Report with Turkish Support

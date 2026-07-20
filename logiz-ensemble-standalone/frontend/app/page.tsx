@@ -1,9 +1,9 @@
 "use client"
 
-import React from 'react'
+import React, { type ReactNode } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { ShieldCheck, Activity, BrainCircuit, ChevronRight, BarChart3, Lock } from 'lucide-react'
+import { ShieldCheck, Activity, BrainCircuit, ChevronRight, Lock } from 'lucide-react'
 
 export default function LandingPage() {
     return (
@@ -116,7 +116,7 @@ export default function LandingPage() {
     )
 }
 
-function FeatureCard({ icon, title, description }: any) {
+function FeatureCard({ icon, title, description }: { icon: ReactNode; title: string; description: string }) {
     return (
         <div className="group p-6 rounded-3xl bg-white/5 border border-white/10 hover:border-primary/50 hover:bg-white/[0.07] transition-all cursor-default">
             <div className="mb-4 p-3 bg-black/20 rounded-2xl w-fit group-hover:scale-110 transition-transform duration-300">

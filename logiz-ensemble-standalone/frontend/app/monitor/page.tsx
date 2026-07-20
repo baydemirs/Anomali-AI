@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, type SVGProps } from 'react'
 import { Activity, Server, Terminal, Shield, Download, Cpu, Copy, Check, AlertCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import axios from 'axios'
@@ -43,8 +43,10 @@ export default function MonitorPage() {
                 const res = await axios.get(`${API_BASE}/api/agents`)
                 setAgents(res.data.agents)
                 setError(null)
-            } catch (e: any) {
-                const msg = e.response ? `Status: ${e.response.status}` : e.message
+            } catch (e: unknown) {
+                const msg = axios.isAxiosError(e)
+                    ? (e.response ? `Status: ${e.response.status}` : e.message)
+                    : 'Bilinmeyen hata'
                 console.error("Agent fetch error", e)
                 setError(`API Hatası: ${msg}`)
             }
@@ -58,7 +60,7 @@ export default function MonitorPage() {
     // Start SSE Stream
     useEffect(() => {
         const eventSource = new EventSource(`${API_BASE}/api/monitor/stream`)
-        setIsStreaming(true)
+        eventSource.onopen = () => setIsStreaming(true)
 
         eventSource.onmessage = (event) => {
             const parsed = JSON.parse(event.data)
@@ -156,7 +158,7 @@ if __name__ == "__main__":
                     <div className="space-y-3 flex-1 overflow-auto">
                         {agents.length === 0 ? (
                             <div className="text-center py-10 text-muted-foreground bg-muted/30 rounded-xl">
-                                <WifiOff size={32} className="mx-auto mb-2 opacity-50" />
+                                <WifiOff width={32} height={32} className="mx-auto mb-2 opacity-50" />
                                 <p className="text-sm">Bağlı ajan yok</p>
                             </div>
                         ) : (
@@ -312,7 +314,7 @@ if __name__ == "__main__":
                         <p className="text-sm text-muted-foreground pl-11">
                             Script içindeki <code className="bg-muted px-1 rounded">API_URL</code> değişkenini bu bilgisayarın IP adresiyle değiştirin:
                             <br />
-                            <code className="text-xs bg-black/50 p-1 rounded mt-1 block w-fit">API_URL = "http://YOUR_WINDOWS_IP:5050/api/ingest"</code>
+                            <code className="text-xs bg-black/50 p-1 rounded mt-1 block w-fit">API_URL = &quot;http://YOUR_WINDOWS_IP:5050/api/ingest&quot;</code>
                         </p>
                     </div>
 
@@ -336,11 +338,11 @@ if __name__ == "__main__":
                             <h4 className="font-bold">Bağlantıyı Kontrol Edin</h4>
                         </div>
                         <p className="text-sm text-muted-foreground pl-11">
-                            Script çalıştıktan sonra bu ekranda "Aktif Ajanlar" listesinde sunucunuzu görmelisiniz.
+                            Script çalıştıktan sonra bu ekranda &quot;Aktif Ajanlar&quot; listesinde sunucunuzu görmelisiniz.
                             <br />
                             <span className="text-yellow-500 text-xs flex items-center gap-1 mt-1">
                                 <AlertCircle size={12} />
-                                Bağlantı yoksa Windows Güvenlik Duvarı'ndan 5050 portuna izin verin.
+                                Bağlantı yoksa Windows Güvenlik Duvarı&apos;ndan 5050 portuna izin verin.
                             </span>
                         </p>
                     </div>
@@ -350,7 +352,7 @@ if __name__ == "__main__":
     )
 }
 
-function WifiOff(props: any) {
+function WifiOff(props: SVGProps<SVGSVGElement>) {
     return (
         <svg
             {...props}

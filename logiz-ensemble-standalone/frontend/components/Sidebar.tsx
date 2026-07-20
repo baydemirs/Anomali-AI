@@ -8,17 +8,17 @@ import {
     Upload,
     ShieldAlert,
     Activity,
-    Settings,
     Search,
     ChevronLeft,
     ChevronRight,
     LogOut,
     Zap
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const SidebarItem = ({ icon: Icon, label, href, active, collapsed }: {
-    icon: any,
+    icon: LucideIcon,
     label: string,
     href: string,
     active: boolean,

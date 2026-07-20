@@ -95,6 +95,7 @@ export function TrafficChart({ data, loading }: TrafficChartProps) {
 
 // Attack Distribution Pie Chart
 interface AttackDistribution {
+    [key: string]: string | number
     name: string
     value: number
     color: string
@@ -129,7 +130,7 @@ export function AttackPieChart({ data, loading }: AttackPieChartProps) {
                     outerRadius={80}
                     paddingAngle={5}
                     dataKey="value"
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                    label={({ name, percent }) => `${String(name ?? '')} ${((percent ?? 0) * 100).toFixed(0)}%`}
                     labelLine={false}
                 >
                     {data.map((entry, index) => (

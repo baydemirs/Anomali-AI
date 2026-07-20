@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useCallback } from 'react'
+import React, { useState } from 'react'
 import {
     Upload as UploadIcon,
     FileText,
@@ -18,10 +18,18 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 const API_BASE = "http://localhost:5050/api/analyze/upload"
 
+interface UploadResults {
+    success: boolean
+    results: {
+        attacks_detected: number
+        normal_traffic: number
+    }
+}
+
 export default function UploadPage() {
     const [file, setFile] = useState<File | null>(null)
     const [status, setStatus] = useState<'idle' | 'uploading' | 'analyzing' | 'completed' | 'error'>('idle')
-    const [results, setResults] = useState<any>(null)
+    const [results, setResults] = useState<UploadResults | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     const onFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -53,9 +61,12 @@ export default function UploadPage() {
             } else {
                 throw new Error(response.data.error || 'Analiz başarısız oldu')
             }
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error(err)
-            setError(err.response?.data?.error || err.message || 'Bir hata oluştu')
+            const apiError = axios.isAxiosError<{ error?: string }>(err)
+                ? err.response?.data?.error || err.message
+                : null
+            setError(apiError || 'Bir hata oluştu')
             setStatus('error')
         }
     }
@@ -72,7 +83,7 @@ export default function UploadPage() {
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">Anomali Analiz Merkezi</h1>
                 <p className="text-muted-foreground mt-2">
-                    Log dosyalarınızı yükleyin ve 10'lu Ensemble AI konseyi tarafından derinlemesine incelenmesini bekleyin.
+                    Log dosyalarınızı yükleyin ve 10&apos;lu Ensemble AI konseyi tarafından derinlemesine incelenmesini bekleyin.
                 </p>
             </div>
 
