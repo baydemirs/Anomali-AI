@@ -240,7 +240,7 @@ curl -X POST http://localhost:5050/api/analyze \
 
 ## 📄 Lisans
 
-Bu proje **Bandırma Onyedi Eylül Üniversitesi - Bilgi Sistemleri ve Güvenliği** dersi kapsamında geliştirilmiştir.
+Bu proje **Fırat Üniversitesi - Bilgi Sistemleri ve Güvenliği** dersi kapsamında geliştirilmiştir.
 
 ---
 
